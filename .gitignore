@@ -224,13 +224,17 @@ __marimo__/
 *.tar.gz
 *.zip
 
-# 2. Skompilowane modele oraz dane kalibracyjne
+# 2. Skompilowane modele, wagi oraz dane kalibracyjne
 # Te pliki powinny być przechowywane lokalnie. Użytkownik generuje je sam.
 RCSIM_AIforge/models/*.hef
 RCSIM_AIforge/models/*.onnx
+RCSIM_AIforge/models/*.pth
+RCSIM_AIforge/models/*.data
 RCSIM_AIforge/data_tubes/*.npy
 models/*.hef
 models/*.onnx
+models/*.pth
+models/*.data
 data_tubes/*.npy
 
 # 3. Logi generowane przez SDK Hailo (zajmują mnóstwo miejsca i ciągle się zmieniają)
@@ -248,3 +252,4 @@ hailonn_debug.txt
 .ipynb_checkpoints/
 # Streamlit
 .streamlit/secrets.toml
+

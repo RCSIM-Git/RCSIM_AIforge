@@ -1,0 +1,23 @@
+# RCSIM AI Forge - Default Configuration
+# Copyright (c) 2026 RCSIM Team. All rights reserved.
+
+# ⚙️ Środowisko / Environment
+device: "cuda" # "cuda" lub "cpu"
+use_vram_cache: false # Lazy Loading jest zalecany dla dużych zbiorów
+
+# 🏗️ Architektura / Architecture
+img_res: "160x120"
+lidar_beams: 60
+sensor_len: 5 # [speed, pitch, roll, heading_error, distance]
+use_mirroring: true
+
+# 🧠 Hiperparametry / Hyperparameters
+epochs: 50
+batch_size: 32
+lr: 0.001
+val_split: 0.2
+
+# 📁 Ścieżki / Paths
+data_dir: "./data_tubes"
+output_dir: "./models"
+checkpoint_interval: 10

@@ -1,0 +1,17 @@
+# RCSIM AI Forge - Hailo Converter Dependencies
+# Optimized for WSL2 (Ubuntu 22.04/24.04)
+
+# Core
+torch
+torchvision
+numpy
+onnx
+onnxsim
+
+# UI & Utils
+rich
+tqdm
+pillow
+pyyaml
+
+# Note: hailo_sdk_client is installed from local .whl file

@@ -1,0 +1,13 @@
+# RCSIM AI Forge - Hailo Model Script (.alls)
+# Optimized for 3-input model (Image + LiDAR + Sensors)
+
+# 1. Normalization Offload (NPU Offload)
+# Converts [0, 255] uint8 to normalized floats on the NPU core
+normalization1 = normalization([0.0, 0.0, 0.0], [255.0, 255.0, 255.0], input_layer='input_img')
+
+# 2. Performance Tuning
+# compiler_optimization_level=max ensures best latency for RPi 5 / Hailo-8L
+performance_param(compiler_optimization_level=max)
+
+# 3. Memory Optimization (Optional for 8L)
+# compression_params(compression_level=1)
