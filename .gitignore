@@ -214,5 +214,37 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
+
+# ==========================================
+# Specyficzne wykluczenia dla RCSIM AI Forge
+# ==========================================
+
+# 1. Duże pliki binarne instalatorów Hailo (np. plik .whl mający 512MB)
+*.whl
+*.tar.gz
+*.zip
+
+# 2. Skompilowane modele oraz dane kalibracyjne
+# Te pliki powinny być przechowywane lokalnie. Użytkownik generuje je sam.
+RCSIM_AIforge/models/*.hef
+RCSIM_AIforge/models/*.onnx
+RCSIM_AIforge/data_tubes/*.npy
+models/*.hef
+models/*.onnx
+data_tubes/*.npy
+
+# 3. Logi generowane przez SDK Hailo (zajmują mnóstwo miejsca i ciągle się zmieniają)
+*.log
+hailo_sdk.client.log
+hailo_sdk.core.log
+hailo_sdk.core.*.log
+hailo_converter.log
+acceleras.log
+allocator.log
+hailonn_debug.txt
+
+# 4. Pliki tymczasowe środowiska WSL i Pythona
+.virtual_documents/
+.ipynb_checkpoints/
 # Streamlit
 .streamlit/secrets.toml
