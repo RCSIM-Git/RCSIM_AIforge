@@ -41,6 +41,8 @@ class SingleSessionDataset(Dataset):
             self.data = pd.read_csv(tel_path)
             self._normalize_columns()
             self.is_json_format = False
+            self.lidar_cols = [c for c in self.data.columns if "lidar_zone" in c]
+            self.sensor_cols = [c for c in ['speed'] if c in self.data.columns]
         else:
             # Szukaj plików record_*.json / Look for record_*.json
             json_files = glob(os.path.join(directory, "record_*.json"))
@@ -105,14 +107,12 @@ class SingleSessionDataset(Dataset):
             throttle = float(row.get('throttle', 0.0))
             img_filename = str(row.get('image_path', ""))
             
-            lidar_cols = [c for c in self.data.columns if "lidar_zone" in c]
-            lidar = row[lidar_cols].values.astype(np.float32) / 5.0 if lidar_cols else np.zeros(self.lidar_beams)
+            lidar = row[self.lidar_cols].values.astype(np.float32) / 5.0 if self.lidar_cols else np.zeros(self.lidar_beams)
             if len(lidar) < self.lidar_beams:
                 lidar = np.pad(lidar, (0, self.lidar_beams - len(lidar)))
             lidar = lidar[:self.lidar_beams]
             
-            sensor_cols = [c for c in ['speed'] if c in self.data.columns]
-            sensors = row[sensor_cols].values.astype(np.float32) if sensor_cols else np.zeros(self.sensor_len)
+            sensors = row[self.sensor_cols].values.astype(np.float32) if self.sensor_cols else np.zeros(self.sensor_len)
 
         # Image loading
         img_path = os.path.join(self.img_dir, img_filename)
