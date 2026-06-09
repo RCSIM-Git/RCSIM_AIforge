@@ -66,9 +66,7 @@ class SingleSessionDataset(Dataset):
             'image': 'image_path', 
             'cam/image_array': 'image_path'
         }
-        for old, new in mapping.items():
-            if old in self.data.columns:
-                self.data[new] = self.data[old]
+        self.data.rename(columns=mapping, inplace=True)
 
     def __len__(self):
         return len(self.records) if self.is_json_format else len(self.data)
