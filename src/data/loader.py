@@ -118,7 +118,7 @@ class SingleSessionDataset(Dataset):
         img_path = os.path.join(self.img_dir, img_filename)
         try:
             image = Image.open(img_path).convert('RGB').resize(self.img_res)
-        except:
+        except Exception:
             image = Image.new('RGB', self.img_res)
 
         if self.augment:
