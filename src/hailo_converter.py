@@ -10,7 +10,6 @@ import argparse
 import glob
 import logging
 import os
-import sys
 import traceback
 from typing import Any, Dict, List, Optional, Union
 
