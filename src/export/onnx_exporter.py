@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 from typing import Dict, Any, Tuple
 
+import io
 import numpy as np
 import onnx
 import torch
@@ -61,11 +62,12 @@ def export_to_onnx(
 
     logger.info("Exporting to ONNX: %s", output_path)
 
-    # 2. Eksport bazowy / Base export
+    # 2. Eksport bazowy / Base export - zoptymalizowane przez bufor pamięci / optimized with memory buffer
+    buffer = io.BytesIO()
     torch.onnx.export(
         model,
         (dummy_img, dummy_lidar, dummy_sensors),
-        str(output_path),
+        buffer,
         export_params=True,
         opset_version=11,
         do_constant_folding=True,
@@ -78,7 +80,8 @@ def export_to_onnx(
     # 3. Hailo Hotfix: Przywracanie kernel_shape dla Conv
     # Niektóre wersje PyTorch/ONNX gubią kernel_shape w atrybutach Conv, co blokuje kompilator Hailo.
     try:
-        onnx_model = onnx.load(str(output_path))
+        buffer.seek(0)
+        onnx_model = onnx.load(buffer)
         initializers = {i.name: i for i in onnx_model.graph.initializer}
         fixed_nodes = 0
 
@@ -88,20 +91,31 @@ def export_to_onnx(
                 has_kernel = any(attr.name == "kernel_shape" for attr in node.attribute)
                 if not has_kernel and len(node.input) > 1 and node.input[1] in initializers:
                     weights = initializers[node.input[1]]
-                    if len(weights.dims) >= 4:
-                        kh, kw = weights.dims[-2], weights.dims[-1]
-                        attr = onnx.helper.make_attribute("kernel_shape", [kh, kw])
+                    # Obsługa 1D, 2D, 3D Conv
+                    if len(weights.dims) >= 3:
+                        shape = list(weights.dims[2:])
+                        attr = onnx.helper.make_attribute("kernel_shape", shape)
                         node.attribute.append(attr)
                         fixed_nodes += 1
 
         if fixed_nodes > 0:
-            onnx.save(onnx_model, str(output_path))
             logger.info("Hailo Hotfix: Restored kernel_shape in %d nodes", fixed_nodes)
         
         onnx.checker.check_model(onnx_model)
         logger.info("ONNX Check passed.")
     except Exception as e:
         logger.warning("Hailo Hotfix or check failed: %s", e)
+
+    # Zapis finalnego modelu na dysk (⚡ Bolt performance fix)
+    try:
+        if 'onnx_model' in locals() and onnx_model is not None:
+            onnx.save(onnx_model, str(output_path))
+        else:
+            with open(str(output_path), "wb") as f:
+                f.write(buffer.getvalue())
+    except Exception as e:
+        logger.error("Failed to save final ONNX model to disk: %s", e)
+        raise e
 
     # 4. Zapis danych kalibracyjnych jeśli podano
     if calibration_data is not None:
