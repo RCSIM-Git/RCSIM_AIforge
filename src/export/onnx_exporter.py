@@ -105,8 +105,9 @@ def export_to_onnx(
 
     # 4. Zapis danych kalibracyjnych jeśli podano
     if calibration_data is not None:
-        calib_path = output_path.with_suffix(".npy")
-        np.save(calib_path, calibration_data)
-        logger.info("Calibration data saved to %s", calib_path)
+        calib_path = output_path.with_suffix(".npz")
+        with open(calib_path, "wb") as f:
+            np.savez(f, **calibration_data)
+        logger.info("Calibration data saved securely to %s", calib_path)
 
     return output_path

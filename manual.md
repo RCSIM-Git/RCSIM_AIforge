@@ -17,8 +17,8 @@
 ### 2. Model Conversion / Konwersja Modelu
 1. **[ENG]** Copy your `.onnx` model to the `models/` folder.
    **[PL]** Skopiuj swój model `.onnx` do folderu `models/`.
-2. **[ENG]** (Optional) Place calibration data `.npy` in `data_tubes/`.
-   **[PL]** (Opcjonalnie) Umieść dane kalibracyjne `.npy` w `data_tubes/`.
+2. **[ENG]** (Optional) Place calibration data `.npz` in `data_tubes/`.
+   **[PL]** (Opcjonalnie) Umieść dane kalibracyjne `.npz` w `data_tubes/`.
 3. **[ENG]** Run **`2_KONWERTUJ_MODEL.bat`**.
    **[PL]** Uruchom skrypt konwertujący.
 4. **[ENG]** Follow numeric instructions (0-9).
@@ -37,16 +37,16 @@
 **[PL]** Automatycznie zmienia format PyTorch na format wymagany przez Hailo.
 
 ### 🧠 INT8 Quantization / Kalibracja (INT8)
-**[ENG]** Supports Post-Training Quantization using `.npy` files.
-**[PL]** Wsparcie dla kwantyzacji po treningu z użyciem plików `.npy`.
+**[ENG]** Supports Post-Training Quantization using `.npz` files.
+**[PL]** Wsparcie dla kwantyzacji po treningu z użyciem plików `.npz`.
 
 ---
 
 ## 💡 Troubleshooting / Rozwiązywanie Problemów
 
 ### ❌ Error: "StopIteration"
-**[ENG]** Optimization started without data. Use a valid `.npy` file.
-**[PL]** Optymalizacja bez danych. Użyj poprawnego pliku `.npy`.
+**[ENG]** Optimization started without data. Use a valid `.npz` file.
+**[PL]** Optymalizacja bez danych. Użyj poprawnego pliku `.npz`.
 
 ### ❌ Error: "BadInputsShape"
 **[ENG]** Input dimensions mismatch. Fixed automatically in v9.5.

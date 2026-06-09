@@ -231,11 +231,13 @@ RCSIM_AIforge/models/*.onnx
 RCSIM_AIforge/models/*.pth
 RCSIM_AIforge/models/*.data
 RCSIM_AIforge/data_tubes/*.npy
+RCSIM_AIforge/data_tubes/*.npz
 models/*.hef
 models/*.onnx
 models/*.pth
 models/*.data
 data_tubes/*.npy
+data_tubes/*.npz
 
 # 3. Logi generowane przez SDK Hailo (zajmują mnóstwo miejsca i ciągle się zmieniają)
 *.log

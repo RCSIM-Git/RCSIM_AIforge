@@ -103,8 +103,17 @@ def convert(
                 progress.add_task(description="[2/3] Optimization (INT8) / Optymalizacja...", total=None)
                 logger.info(f"Using calibration data from: {calib_path}")
                 
-                loaded_data = np.load(calib_path, allow_pickle=True)
-                raw_data = loaded_data.item() if hasattr(loaded_data, 'item') else loaded_data
+                try:
+                    loaded_data = np.load(calib_path, allow_pickle=False)
+                    raw_data = dict(loaded_data) if hasattr(loaded_data, 'files') else loaded_data
+                except ValueError:
+                    logger.error("Failed to load calibration data. Please ensure it is saved as a secure .npz archive, not a pickled .npy file.")
+                    console.print("[bold red]ERROR: Insecure or invalid calibration format. Use .npz format (allow_pickle=False).[/bold red]")
+                    return False
+                except Exception as e:
+                    logger.error(f"Error loading calibration data: {e}")
+                    console.print(f"[bold red]ERROR: Could not load {calib_path}[/bold red]")
+                    return False
                 
                 # Dynamic input detection by index (robust against renaming)
                 input_layers = runner.get_hn_model().get_input_layers()
@@ -203,7 +212,7 @@ def interactive_mode() -> None:
     arch = "hailo8" if arch_choice == "0" else "hailo8l"
     
     # 3. Calibration selection
-    calib_files = get_files("data_tubes", "npy")
+    calib_files = get_files("data_tubes", "npz")
     calib_path = None
     if calib_files:
         console.print("\n[bold]3. Use calibration? / Czy użyć kalibracji (INT8)?[/bold]\n [0] Yes / Tak\n [1] No / Nie")
@@ -235,7 +244,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="RCSIM AI Forge - ONNX to HEF Converter")
     parser.add_argument("--onnx", type=str, help="Path to input ONNX model")
     parser.add_argument("--arch", type=str, choices=["hailo8", "hailo8l"], default="hailo8l", help="Target architecture")
-    parser.add_argument("--calib", type=str, help="Path to calibration .npy file")
+    parser.add_argument("--calib", type=str, help="Path to calibration .npz file")
     parser.add_argument("--output", type=str, help="Output HEF filename")
     
     args = parser.parse_args()
