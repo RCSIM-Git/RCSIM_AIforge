@@ -28,13 +28,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger("HailoForge")
 
-# Try to import Hailo SDK
-try:
-    from hailo_sdk_client import ClientRunner
-except ImportError:
-    ClientRunner = None
-    logger.error("Hailo SDK Client not found. Please install hailo_sdk_client.")
-
 console = Console()
 
 
@@ -55,7 +48,11 @@ def convert(
     Konwertuje model ONNX na format HEF.
     Converts ONNX model to HEF format.
     """
-    if ClientRunner is None:
+    # ⚡ Bolt Optimization: Lazy load heavy Hailo SDK to make CLI startup instantaneous
+    try:
+        from hailo_sdk_client import ClientRunner
+    except ImportError:
+        logger.error("Hailo SDK Client not found. Please install hailo_sdk_client.")
         console.print("[bold red]ERROR / BŁĄD: Hailo DFC not installed / nie zainstalowano![/bold red]")
         return False
 
