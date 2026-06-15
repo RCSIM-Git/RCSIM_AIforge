@@ -8,9 +8,8 @@ Module responsible for exporting PyTorch models to ONNX format with Hailo-8L fix
 """
 
 import logging
-import os
 from pathlib import Path
-from typing import Dict, Any, Tuple
+from typing import Dict, Any
 
 import numpy as np
 import onnx
