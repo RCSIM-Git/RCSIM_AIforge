@@ -51,6 +51,7 @@ class SingleSessionDataset(Dataset):
             json_files.sort(key=lambda x: int(os.path.basename(x).split('_')[1].split('.')[0]))
             self.records = json_files
             self.is_json_format = True
+            self._parsed_cache = [None] * len(self.records)
             
         self.img_dir = os.path.join(directory, "images")
         # Jeśli images nie istnieje, szukaj w głównym katalogu (częste w formacie Donkey)
@@ -75,29 +76,37 @@ class SingleSessionDataset(Dataset):
 
     def __getitem__(self, idx):
         if self.is_json_format:
-            with open(self.records[idx], 'r') as f:
-                row = json.load(f)
-            angle = float(row.get('user/angle', 0.0))
-            throttle = float(row.get('user/throttle', 0.0))
-            img_filename = row.get('cam/image_array', "")
-            
-            # LiDAR (Donkey style: 360 values usually)
-            lidar_raw = row.get('lidar/raw', [])
-            if isinstance(lidar_raw, list) and len(lidar_raw) > 0:
-                # Downsample do lidar_beams
-                lidar = np.array(lidar_raw, dtype=np.float32)
-                # Prosty resampling (średnia z okien)
-                chunk_size = len(lidar) // self.lidar_beams
-                if chunk_size > 0:
-                    lidar = lidar[:chunk_size * self.lidar_beams].reshape(self.lidar_beams, chunk_size).mean(axis=1)
+            if self._parsed_cache[idx] is None:
+                with open(self.records[idx], 'r') as f:
+                    row = json.load(f)
+                angle = float(row.get('user/angle', 0.0))
+                throttle = float(row.get('user/throttle', 0.0))
+                img_filename = row.get('cam/image_array', "")
+
+                # LiDAR (Donkey style: 360 values usually)
+                lidar_raw = row.get('lidar/raw', [])
+                if isinstance(lidar_raw, list) and len(lidar_raw) > 0:
+                    # Downsample do lidar_beams
+                    lidar = np.array(lidar_raw, dtype=np.float32)
+                    # Prosty resampling (średnia z okien)
+                    chunk_size = len(lidar) // self.lidar_beams
+                    if chunk_size > 0:
+                        lidar = lidar[:chunk_size * self.lidar_beams].reshape(self.lidar_beams, chunk_size).mean(axis=1)
+                    else:
+                        lidar = np.pad(lidar, (0, max(0, self.lidar_beams - len(lidar))))[:self.lidar_beams]
                 else:
-                    lidar = np.pad(lidar, (0, max(0, self.lidar_beams - len(lidar))))[:self.lidar_beams]
-            else:
-                lidar = np.zeros(self.lidar_beams, dtype=np.float32)
-            
-            # Sensors (Speed)
-            speed = float(row.get('telemetry/speed', 0.0))
-            sensors = np.array([speed], dtype=np.float32)
+                    lidar = np.zeros(self.lidar_beams, dtype=np.float32)
+
+                # Sensors (Speed)
+                speed = float(row.get('telemetry/speed', 0.0))
+                sensors = np.array([speed], dtype=np.float32)
+
+                lidar_tensor = torch.tensor(lidar, dtype=torch.float32)
+                sensors_tensor = torch.tensor(sensors[:self.sensor_len], dtype=torch.float32)
+
+                self._parsed_cache[idx] = (angle, throttle, img_filename, lidar_tensor, sensors_tensor)
+
+            angle, throttle, img_filename, lidar_tensor, sensors_tensor = self._parsed_cache[idx]
             
         else:
             row = self.data.iloc[idx]
@@ -113,6 +122,9 @@ class SingleSessionDataset(Dataset):
             
             sensor_cols = [c for c in ['speed'] if c in self.data.columns]
             sensors = row[sensor_cols].values.astype(np.float32) if sensor_cols else np.zeros(self.sensor_len)
+
+            lidar_tensor = torch.tensor(lidar, dtype=torch.float32)
+            sensors_tensor = torch.tensor(sensors[:self.sensor_len], dtype=torch.float32)
 
         # Image loading
         img_path = os.path.join(self.img_dir, img_filename)
@@ -133,8 +145,8 @@ class SingleSessionDataset(Dataset):
 
         return (
             image, 
-            torch.tensor(lidar, dtype=torch.float32), 
-            torch.tensor(sensors[:self.sensor_len], dtype=torch.float32), 
+            lidar_tensor,
+            sensors_tensor,
             torch.tensor([angle, throttle], dtype=torch.float32)
         )
 
