@@ -73,46 +73,55 @@ class SingleSessionDataset(Dataset):
     def __len__(self):
         return len(self.records) if self.is_json_format else len(self.data)
 
+    def _get_json_item(self, idx):
+        with open(self.records[idx], 'r') as f:
+            row = json.load(f)
+        angle = float(row.get('user/angle', 0.0))
+        throttle = float(row.get('user/throttle', 0.0))
+        img_filename = row.get('cam/image_array', "")
+
+        # LiDAR (Donkey style: 360 values usually)
+        lidar_raw = row.get('lidar/raw', [])
+        if isinstance(lidar_raw, list) and len(lidar_raw) > 0:
+            # Downsample do lidar_beams
+            lidar = np.array(lidar_raw, dtype=np.float32)
+            # Prosty resampling (średnia z okien)
+            chunk_size = len(lidar) // self.lidar_beams
+            if chunk_size > 0:
+                lidar = lidar[:chunk_size * self.lidar_beams].reshape(self.lidar_beams, chunk_size).mean(axis=1)
+            else:
+                lidar = np.pad(lidar, (0, max(0, self.lidar_beams - len(lidar))))[:self.lidar_beams]
+        else:
+            lidar = np.zeros(self.lidar_beams, dtype=np.float32)
+
+        # Sensors (Speed)
+        speed = float(row.get('telemetry/speed', 0.0))
+        sensors = np.array([speed], dtype=np.float32)
+
+        return angle, throttle, img_filename, lidar, sensors
+
+    def _get_csv_item(self, idx):
+        row = self.data.iloc[idx]
+        angle = float(row.get('angle', 0.0))
+        throttle = float(row.get('throttle', 0.0))
+        img_filename = str(row.get('image_path', ""))
+
+        lidar_cols = [c for c in self.data.columns if "lidar_zone" in c]
+        lidar = row[lidar_cols].values.astype(np.float32) / 5.0 if lidar_cols else np.zeros(self.lidar_beams)
+        if len(lidar) < self.lidar_beams:
+            lidar = np.pad(lidar, (0, self.lidar_beams - len(lidar)))
+        lidar = lidar[:self.lidar_beams]
+
+        sensor_cols = [c for c in ['speed'] if c in self.data.columns]
+        sensors = row[sensor_cols].values.astype(np.float32) if sensor_cols else np.zeros(self.sensor_len)
+
+        return angle, throttle, img_filename, lidar, sensors
+
     def __getitem__(self, idx):
         if self.is_json_format:
-            with open(self.records[idx], 'r') as f:
-                row = json.load(f)
-            angle = float(row.get('user/angle', 0.0))
-            throttle = float(row.get('user/throttle', 0.0))
-            img_filename = row.get('cam/image_array', "")
-            
-            # LiDAR (Donkey style: 360 values usually)
-            lidar_raw = row.get('lidar/raw', [])
-            if isinstance(lidar_raw, list) and len(lidar_raw) > 0:
-                # Downsample do lidar_beams
-                lidar = np.array(lidar_raw, dtype=np.float32)
-                # Prosty resampling (średnia z okien)
-                chunk_size = len(lidar) // self.lidar_beams
-                if chunk_size > 0:
-                    lidar = lidar[:chunk_size * self.lidar_beams].reshape(self.lidar_beams, chunk_size).mean(axis=1)
-                else:
-                    lidar = np.pad(lidar, (0, max(0, self.lidar_beams - len(lidar))))[:self.lidar_beams]
-            else:
-                lidar = np.zeros(self.lidar_beams, dtype=np.float32)
-            
-            # Sensors (Speed)
-            speed = float(row.get('telemetry/speed', 0.0))
-            sensors = np.array([speed], dtype=np.float32)
-            
+            angle, throttle, img_filename, lidar, sensors = self._get_json_item(idx)
         else:
-            row = self.data.iloc[idx]
-            angle = float(row.get('angle', 0.0))
-            throttle = float(row.get('throttle', 0.0))
-            img_filename = str(row.get('image_path', ""))
-            
-            lidar_cols = [c for c in self.data.columns if "lidar_zone" in c]
-            lidar = row[lidar_cols].values.astype(np.float32) / 5.0 if lidar_cols else np.zeros(self.lidar_beams)
-            if len(lidar) < self.lidar_beams:
-                lidar = np.pad(lidar, (0, self.lidar_beams - len(lidar)))
-            lidar = lidar[:self.lidar_beams]
-            
-            sensor_cols = [c for c in ['speed'] if c in self.data.columns]
-            sensors = row[sensor_cols].values.astype(np.float32) if sensor_cols else np.zeros(self.sensor_len)
+            angle, throttle, img_filename, lidar, sensors = self._get_csv_item(idx)
 
         # Image loading
         img_path = os.path.join(self.img_dir, img_filename)
