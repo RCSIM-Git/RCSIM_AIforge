@@ -9,8 +9,8 @@
 ### 1. Installation / Instalacja
 1. **[ENG]** Place the file `hailo_dataflow_compiler-3.33.0-py3-none-linux_x86_64.whl` in the main folder.
    **[PL]** Umieść plik `.whl` kompilatora w głównym folderze projektu.
-2. **[ENG]** Run the file **`1_ZAINSTALUJ_SRODOWISKO.bat`**.
-   **[PL]** Uruchom plik instalacyjny.
+2. **[ENG]** Run the file **`1HAILO ENVIRONMENT INSTALLER.bat`** (Run as Administrator if WSL is not installed).
+   **[PL]** Uruchom plik **`1HAILO ENVIRONMENT INSTALLER.bat`** (Uruchom jako Administrator, jeśli WSL nie jest zainstalowany).
 3. **[ENG]** The script will automatically configure WSL and Hailo environment.
    **[PL]** Skrypt automatycznie skonfiguruje WSL i środowisko Hailo.
 
@@ -19,8 +19,8 @@
    **[PL]** Skopiuj swój model `.onnx` do folderu `models/`.
 2. **[ENG]** (Optional) Place calibration data `.npy` in `data_tubes/`.
    **[PL]** (Opcjonalnie) Umieść dane kalibracyjne `.npy` w `data_tubes/`.
-3. **[ENG]** Run **`2_KONWERTUJ_MODEL.bat`**.
-   **[PL]** Uruchom skrypt konwertujący.
+3. **[ENG]** Run **`2Dedicated for Hailo Converter.bat`**.
+   **[PL]** Uruchom skrypt **`2Dedicated for Hailo Converter.bat`**.
 4. **[ENG]** Follow numeric instructions (0-9).
    **[PL]** Postępuj zgodnie z instrukcjami numerycznymi (0-9).
 

@@ -21,11 +21,21 @@ if not exist "hailo_dataflow_compiler-3.33.0-py3-none-linux_x86_64.whl" (
 
 :: 2. Check WSL status
 echo [*] Checking WSL status...
-wsl --list >nul 2>&1
+sc query LxssManager >nul 2>&1
 if %errorlevel% neq 0 (
-    echo [INFO] WSL not detected or not installed. Starting installation...
+    echo [INFO] WSL (Windows Subsystem for Linux) nie jest zainstalowany.
+    
+    net session >nul 2>&1
+    if !errorlevel! neq 0 (
+        echo [ERROR] Ten skrypt musi byc uruchomiony jako Administrator, aby zainstalowac WSL.
+        echo Kliknij prawym przyciskiem myszy na ten plik .bat i wybierz "Uruchom jako administrator".
+        pause
+        exit /b
+    )
+    
+    echo [INFO] Rozpoczynanie instalacji WSL i Ubuntu-22.04...
     wsl --install -d Ubuntu-22.04
-    echo [IMPORTANT] Please RESTART YOUR COMPUTER and run this script again.
+    echo [IMPORTANT] Zrestartuj komputer i uruchom ten skrypt ponownie.
     pause
     exit /b
 )
