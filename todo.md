@@ -5,7 +5,7 @@
 - [x] Uproszczenie instalacji WSL (tylko niezbędne moduły dla Hailo DFC)
 - [x] Wsparcie dla kalibracji (INT8) w interfejsie CLI
 - [x] Uproszczony interfejs CMD (Rich Library)
-- [x] Standaryzacja kodu (Licencje, Typowanie, Logging) [V9.6]
+- [x] Standaryzacja kodu (Licencje GNU GPLv3, Typowanie, Logging) [V9.6]
 - [ ] Testy konwersji modeli bezpośrednio z RCSIM GCS
 - [ ] Optymalizacja parametrów kompilacji dla architektury Hailo-8L
 

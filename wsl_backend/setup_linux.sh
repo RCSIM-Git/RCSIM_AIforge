@@ -1,6 +1,6 @@
 #!/bin/bash
 # Copyright (c) 2026 RCSIM Team. All rights reserved.
-# License: RCSIM Proprietary
+# License: GNU GPLv3 (GNU General Public License v3.0 or later)
 # 
 # RCSIM AI Forge - Linux Setup Script (V9.6 BILINGUAL)
 # Sets up Miniconda and Hailo DFC v3.33.0

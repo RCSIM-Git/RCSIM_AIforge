@@ -1,7 +1,7 @@
 """
 RCSIM AI Forge - Professional Model Architectures
 Copyright (c) 2026 RCSIM Team. All rights reserved.
-License: RCSIM Proprietary
+License: GNU GPLv3 (GNU General Public License v3.0 or later)
 """
 
 from typing import Tuple, Dict, Any

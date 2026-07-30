@@ -1,7 +1,7 @@
 """
 RCSIM AI Forge - Multi-Session Fusion Loader (V5)
 Copyright (c) 2026 RCSIM Team. All rights reserved.
-License: RCSIM Proprietary
+License: GNU GPLv3 (GNU General Public License v3.0 or later)
 
 Moduł obsługujący zarówno format CSV (RCSIM Standard) jak i format JSON Record (Donkey Car Legacy).
 Module supporting both CSV (RCSIM Standard) and JSON Record (Donkey Car Legacy) formats.

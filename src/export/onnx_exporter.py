@@ -1,7 +1,7 @@
 """
 RCSIM AI Forge - ONNX Export Module
 Copyright (c) 2026 RCSIM Team. All rights reserved.
-License: RCSIM Proprietary
+License: GNU GPLv3 (GNU General Public License v3.0 or later)
 
 Moduł odpowiedzialny za eksport modeli PyTorch do formatu ONNX z poprawkami dla Hailo-8L.
 Module responsible for exporting PyTorch models to ONNX format with Hailo-8L fixes.
