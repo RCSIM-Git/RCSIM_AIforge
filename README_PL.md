@@ -1,5 +1,8 @@
 # 🏭 RCSIM AI Forge (Studio Konwersji Modelu Hailo)
 
+> 🌐 **Language / Język:** [English](README.md) | **Polski**
+
+
 **RCSIM AI Forge** to dedykowane środowisko narzędziowe służące do konwersji i optymalizacji modeli sieci neuronowych z formatu **ONNX** do formatu binarnego **HEF** (Hailo Executable Format). Pliki HEF są bezpośrednio uruchamiane na koprocesorach **Hailo-8** oraz **Hailo-8L** (np. Raspberry Pi 5 AI Kit) w systemie RCSIM.
 
 Projekt w pełni automatyzuje konfigurację środowiska WSL (Windows Subsystem for Linux), instalację dystrybucji Ubuntu, konfigurację środowiska Conda z interpreterem Python 3.10 oraz kompilację i kwantyzację modeli (INT8).
